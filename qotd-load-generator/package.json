@@ -1,0 +1,21 @@
+{
+	"name": "qotd-load",
+	"version": "5.0.0",
+	"private": true,
+	"scripts": {
+		"start": "node app.js"
+	},
+	"dependencies": {
+		"async":"3.2.4",
+		"cubic-spline":"3.0.3",
+		"ejs":"3.1.8",
+		"express":"4.18.2",
+		"faker": "5.2.0",
+		"http-proxy-middleware":"2.0.6",
+		"moment":"2.29.4",
+		"parse-url":"8.1.0",
+		"request-ip":"3.3.0",
+		"selenium-webdriver":"4.8.2"
+	},
+	"repository": {}
+}
