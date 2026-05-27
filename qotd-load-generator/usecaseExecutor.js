@@ -32,6 +32,31 @@ function getNumberOfSuitesRun() {
 
 exports.getNumberOfSuitesRun=getNumberOfSuitesRun;
 
+// use CDP set custom  headers
+async function setCustomHeaders(browser) {
+    if (!user) return;
+    
+    try {
+        const cdpConnection = await browser.createCDPConnection('page');
+        
+        // enable Network domain
+        await cdpConnection.execute('Network.enable', {});
+        
+        // set custom HTTP headers - these headers will be added to all requests(include EUM beacon)
+        await cdpConnection.execute('Network.setExtraHTTPHeaders', {
+            headers: {
+                'x-qotd-user': user.userId,
+                'X-Forwarded-For': user.ip,
+                'x-realer-ip': user.ip
+            }
+        });
+        
+        utils.log(`Set custom headers for user: ${user.userId}, IP: ${user.ip}`, null, "INFO");
+    } catch (error) {
+        utils.log(`Error setting custom headers: ${error.message}`, null, "ERROR");
+    }
+}
+
 async function buildBrowser() {
     return new Promise( async (resolve,reject) => {
         if( _browser == null || typeof _browser == 'undefined' ) {
@@ -46,11 +71,11 @@ async function buildBrowser() {
                         .forBrowser('firefox')
                         .setFirefoxOptions(options)
                         .build();
-                    resolve(_browser);
                 } catch (error) {
                     utils.log(error);
                     reject(error);
-                }     
+                    return;
+                }
             } else {
                 const options = new chromeDriver.Options();
                 options.addArguments(
@@ -70,17 +95,21 @@ async function buildBrowser() {
                         .forBrowser('chrome')
                         .setChromeOptions(options)
                         .build();
-                    resolve(_browser);
                 } catch (error) {
                     utils.log(error);
                     reject(error);
-                }   
+                    return;
+                }
             }
-   
-    
-        } else {
-            resolve(_browser);
         }
+        
+        // After building the browser, we need to set custom headers
+        // Notice: CDP only support Chrome, Firefox cannot use CDP
+        if( user && _browser && process.env.USE_FIREFOX != "true" ) {
+            await setCustomHeaders(_browser);
+        }
+        
+        resolve(_browser);
 
             // const options = new firefox.Options();
         // const options = new chrome.Options();
